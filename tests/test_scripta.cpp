@@ -27,6 +27,19 @@ void test_parser0()
     assert(output == "Hello, Alice!");
 }
 
+void test_parser1()
+{
+    scripta::lexer lx;
+    std::istringstream iss("Items: {% for item in items %}{{ item }}, {% endfor %}!");
+    scripta::parser p(iss);
+    json::json ctx = {{"items", json::json(json::json_type::array)}};
+    ctx.push_back("apple");
+    ctx.push_back("banana");
+    ctx.push_back("cherry");
+    auto output = p.render(ctx);
+    assert(output == "Items: apple, banana, cherry, !");
+}
+
 int main()
 {
     test_lexer0();

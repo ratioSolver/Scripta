@@ -47,12 +47,20 @@ namespace scripta
                     text.push_back(c);
                     if (match(is, 'n'))
                         text.push_back('n');
+                    else
+                        break;
                     if (match(is, 'd'))
                         text.push_back('d');
+                    else
+                        break;
                     if (match(is, 'f'))
                         text.push_back('f');
+                    else
+                        break;
                     if (match(is, 'o'))
                         text.push_back('o');
+                    else
+                        break;
                     if (match(is, 'r'))
                     {
                         tokens.push_back(std::make_unique<token>(ENDFOR));
@@ -70,6 +78,8 @@ namespace scripta
                     text.push_back(c);
                     if (match(is, 'o'))
                         text.push_back('o');
+                    else
+                        break;
                     if (match(is, 'r'))
                     {
                         tokens.push_back(std::make_unique<token>(FOR));

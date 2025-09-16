@@ -1,4 +1,5 @@
 #include "parser.hpp"
+#include <cassert>
 
 namespace scripta
 {
@@ -67,11 +68,15 @@ namespace scripta
         if (!match(ID))
             throw std::runtime_error("Expected identifier after 'for'");
         std::string loop_var = static_cast<const id_token *>(tokens.at(pos - 1).get())->name;
+        if (vars.contains(loop_var))
+            throw std::runtime_error("Loop variable already defined: " + loop_var);
         if (match(COMMA))
         { // Key, Value pair
             if (!match(ID))
                 throw std::runtime_error("Expected identifier after ','");
             std::string value_var = static_cast<const id_token *>(tokens.at(pos - 1).get())->name;
+            if (vars.contains(value_var))
+                throw std::runtime_error("Loop variable already defined: " + value_var);
             if (!match(IN))
                 throw std::runtime_error("Expected 'in'");
             if (!match(ID))
@@ -86,6 +91,33 @@ namespace scripta
                 throw std::runtime_error("Undefined variable: " + collection_id);
             if (!collection->is_object())
                 throw std::runtime_error("Expected object for key-value iteration");
+            std::string result;
+            for (const auto &[key, value] : collection->as_object())
+            {
+                vars[loop_var] = key;
+                vars[value_var] = value;
+                std::size_t loop_start = pos;
+                while (!match(ENDFOR))
+                    switch (tokens.at(pos)->sym)
+                    {
+                    case TEXT:
+                        result += static_cast<const text_token *>(tokens.at(pos).get())->text;
+                        pos++;
+                        break;
+                    case ID:
+                        result += parse_expression(ctx, vars);
+                        break;
+                    case FOR:
+                        result += parse_for_loop(ctx, vars);
+                        break;
+                    default:
+                        throw std::runtime_error("Unexpected token in for loop body");
+                    }
+                pos = loop_start; // Reset position to the start of the loop body for the next iteration
+            }
+            vars.erase(loop_var);
+            vars.erase(value_var);
+            return result;
         }
         else
         { // Single value iteration
@@ -103,6 +135,31 @@ namespace scripta
                 throw std::runtime_error("Undefined variable: " + collection_id);
             if (!collection->is_array())
                 throw std::runtime_error("Expected array for iteration");
+            std::string result;
+            for (const auto &item : collection->as_array())
+            {
+                vars[loop_var] = item;
+                std::size_t loop_start = pos;
+                while (!match(ENDFOR))
+                    switch (tokens.at(pos)->sym)
+                    {
+                    case TEXT:
+                        result += static_cast<const text_token *>(tokens.at(pos).get())->text;
+                        pos++;
+                        break;
+                    case ID:
+                        result += parse_expression(ctx, vars);
+                        break;
+                    case FOR:
+                        result += parse_for_loop(ctx, vars);
+                        break;
+                    default:
+                        throw std::runtime_error("Unexpected token in for loop body");
+                    }
+                pos = loop_start; // Reset position to the start of the loop body for the next iteration
+            }
+            vars.erase(loop_var);
+            return result;
         }
     }
 

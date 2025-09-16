@@ -1,0 +1,6 @@
+add_executable(scripta_lib_tests test_scripta.cpp)
+add_dependencies(scripta_lib_tests scripta)
+target_link_libraries(scripta_lib_tests PRIVATE scripta)
+setup_sanitizers(scripta_lib_tests)
+
+add_test(NAME Scripta_LibTest COMMAND scripta_lib_tests WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

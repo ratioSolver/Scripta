@@ -92,10 +92,18 @@ namespace scripta
             if (!collection->is_object())
                 throw std::runtime_error("Expected object for key-value iteration");
             std::string result;
-            for (const auto &[key, value] : collection->as_object())
+            std::size_t loop_index = 0;
+            json::json loop{{"length", collection->as_object().size()}};
+            auto obj = collection->as_object();
+            for (auto it = obj.begin(); it != obj.end(); ++it)
             {
-                vars[loop_var] = key;
-                vars[value_var] = value;
+                loop_index++;
+                loop["index"] = loop_index;
+                loop["first"] = (loop_index == 1);
+                loop["last"] = (loop_index == collection->as_object().size());
+                vars["loop"] = loop;
+                vars[loop_var] = it->first;
+                vars[value_var] = it->second;
                 std::size_t loop_start = pos;
                 while (!match(ENDFOR))
                     switch (tokens.at(pos)->sym)
@@ -113,10 +121,12 @@ namespace scripta
                     default:
                         throw std::runtime_error("Unexpected token in for loop body");
                     }
-                pos = loop_start; // Reset position to the start of the loop body for the next iteration
+                if (std::next(it) != obj.end())
+                    pos = loop_start; // Reset position to the start of the loop body for the next iteration
             }
             vars.erase(loop_var);
             vars.erase(value_var);
+            vars.erase("loop");
             return result;
         }
         else
@@ -136,9 +146,17 @@ namespace scripta
             if (!collection->is_array())
                 throw std::runtime_error("Expected array for iteration");
             std::string result;
-            for (const auto &item : collection->as_array())
+            std::size_t loop_index = 0;
+            json::json loop{{"length", collection->as_array().size()}};
+            auto obj = collection->as_array();
+            for (auto it = obj.begin(); it != obj.end(); ++it)
             {
-                vars[loop_var] = item;
+                loop_index++;
+                loop["index"] = loop_index;
+                loop["first"] = (loop_index == 1);
+                loop["last"] = (loop_index == collection->as_array().size());
+                vars["loop"] = loop;
+                vars[loop_var] = *it;
                 std::size_t loop_start = pos;
                 while (!match(ENDFOR))
                     switch (tokens.at(pos)->sym)
@@ -156,9 +174,11 @@ namespace scripta
                     default:
                         throw std::runtime_error("Unexpected token in for loop body");
                     }
-                pos = loop_start; // Reset position to the start of the loop body for the next iteration
+                if (std::next(it) != obj.end())
+                    pos = loop_start; // Reset position to the start of the loop body for the next iteration
             }
             vars.erase(loop_var);
+            vars.erase("loop");
             return result;
         }
     }

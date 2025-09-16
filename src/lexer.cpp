@@ -67,7 +67,7 @@ namespace scripta
                         text.clear();
                     }
                     else
-                        text.push_back('r');
+                        text.push_back(c);
                 }
                 else
                     text.push_back(c);
@@ -86,7 +86,7 @@ namespace scripta
                         text.clear();
                     }
                     else
-                        text.push_back('r');
+                        text.push_back(c);
                 }
                 else
                     text.push_back(c);
@@ -94,14 +94,13 @@ namespace scripta
             case 'i':
                 if (current_state == ID)
                 {
-                    text.push_back(c);
                     if (match(is, 'n'))
                     {
                         tokens.push_back(std::make_unique<token>(IN));
                         text.clear();
                     }
                     else
-                        text.push_back('n');
+                        text.push_back(c);
                 }
                 else
                     text.push_back(c);

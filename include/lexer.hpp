@@ -8,13 +8,9 @@ namespace scripta
 {
   enum symbol
   {
-    TEXT,        // Plain text
-    VAR_START,   // {{
-    VAR_END,     // }}
-    BLOCK_START, // {%
-    BLOCK_END,   // %}
-    NAME,        // Identifier
-    DOT,         // .
+    TEXT, // Plain text
+    ID,   // Identifier
+    DOT,  // .
   };
 
   class token
@@ -34,10 +30,10 @@ namespace scripta
     const std::string text;
   };
 
-  class name_token : public token
+  class id_token : public token
   {
   public:
-    name_token(std::string &&name) noexcept : token(NAME), name(std::move(name)) {}
+    id_token(std::string &&name) noexcept : token(ID), name(std::move(name)) {}
 
     const std::string name;
   };
@@ -48,5 +44,7 @@ namespace scripta
     [[nodiscard]] std::vector<std::unique_ptr<token>> parse(std::istream &is);
 
   private:
+    symbol current_state = TEXT;
+    std::string text;
   };
 } // namespace scripta

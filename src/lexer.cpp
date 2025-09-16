@@ -13,15 +13,21 @@ namespace scripta
                 if (match(is, '{')) // Variable start
                 {
                     assert(current_state == TEXT);
-                    tokens.push_back(std::make_unique<text_token>(std::move(text)));
-                    text.clear();
+                    if (!text.empty())
+                    {
+                        tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                        text.clear();
+                    }
                     current_state = ID;
                 }
                 else if (match(is, '%')) // Block start
                 {
                     assert(current_state == TEXT);
-                    tokens.push_back(std::make_unique<text_token>(std::move(text)));
-                    text.clear();
+                    if (!text.empty())
+                    {
+                        tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                        text.clear();
+                    }
                     current_state = ID;
                 }
                 else
@@ -162,8 +168,10 @@ namespace scripta
                 break;
             case EOF:
                 if (!text.empty())
-                    tokens.push_back(std::make_unique<text_token>(std::move(text)));
-                text.clear();
+                {
+                    tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                    text.clear();
+                }
                 tokens.push_back(std::make_unique<token>(EoF));
                 break;
             default:

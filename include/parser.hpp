@@ -1,3 +1,23 @@
 #pragma once
 
 #include "lexer.hpp"
+#include "json.hpp"
+
+namespace scripta
+{
+  class parser final
+  {
+  public:
+    parser(std::istream &is);
+
+    [[nodiscard]] std::string render(const json::json &ctx);
+
+  private:
+    [[nodiscard]] bool match(const symbol &sym);
+
+  private:
+    lexer lex;                                        // The lexer
+    std::vector<std::unique_ptr<const token>> tokens; // The tokens
+    std::size_t pos = 0;                              // The current position in the tokens
+  };
+} // namespace scripta

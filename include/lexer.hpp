@@ -11,6 +11,7 @@ namespace scripta
     TEXT, // Plain text
     ID,   // Identifier
     DOT,  // .
+    EoF   // End of file
   };
 
   class token
@@ -41,7 +42,10 @@ namespace scripta
   class lexer final
   {
   public:
-    [[nodiscard]] std::vector<std::unique_ptr<token>> parse(std::istream &is);
+    [[nodiscard]] std::vector<std::unique_ptr<const token>> parse(std::istream &is);
+
+  private:
+    [[nodiscard]] bool match(std::istream &is, char expected) noexcept;
 
   private:
     symbol current_state = TEXT;

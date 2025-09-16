@@ -15,7 +15,7 @@ namespace scripta
                     assert(current_state == TEXT);
                     if (!text.empty())
                     {
-                        tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                        tokens.push_back(std::make_unique<text_token>(std::move(text)));
                         text.clear();
                     }
                     current_state = ID;
@@ -25,7 +25,7 @@ namespace scripta
                     assert(current_state == TEXT);
                     if (!text.empty())
                     {
-                        tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                        tokens.push_back(std::make_unique<text_token>(std::move(text)));
                         text.clear();
                     }
                     current_state = ID;
@@ -169,7 +169,7 @@ namespace scripta
             case EOF:
                 if (!text.empty())
                 {
-                    tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                    tokens.push_back(std::make_unique<text_token>(std::move(text)));
                     text.clear();
                 }
                 tokens.push_back(std::make_unique<token>(EoF));

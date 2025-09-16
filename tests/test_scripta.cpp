@@ -21,9 +21,9 @@ void test_parser0()
 {
     scripta::lexer lx;
     std::istringstream iss("Hello, {{ user.name }}!");
-    scripta::parser p(iss);
+    scripta::scripta s(iss);
     json::json ctx = {{"user", {{"name", "Alice"}}}};
-    auto output = p.render(ctx);
+    auto output = s.render(ctx);
     assert(output == "Hello, Alice!");
 }
 
@@ -31,12 +31,12 @@ void test_parser1()
 {
     scripta::lexer lx;
     std::istringstream iss("Items: {% for item in items %}{{ item }}, {% endfor %}!");
-    scripta::parser p(iss);
+    scripta::scripta s(iss);
     json::json ctx = {{"items", json::json(json::json_type::array)}};
     ctx["items"].push_back("apple");
     ctx["items"].push_back("banana");
     ctx["items"].push_back("cherry");
-    auto output = p.render(ctx);
+    auto output = s.render(ctx);
     assert(output == "Items: apple, banana, cherry, !");
 }
 

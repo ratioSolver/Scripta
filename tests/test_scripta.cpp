@@ -10,6 +10,13 @@ void test_lexer0()
     auto tokens = lx.parse(iss);
 }
 
+void test_lexer1()
+{
+    scripta::lexer lx;
+    std::istringstream iss("Hello, {% for item in items %}{{ item }}, {% endfor %}!");
+    auto tokens = lx.parse(iss);
+}
+
 void test_parser0()
 {
     scripta::lexer lx;
@@ -23,6 +30,8 @@ void test_parser0()
 int main()
 {
     test_lexer0();
+    test_lexer1();
+
     test_parser0();
 
     return 0;

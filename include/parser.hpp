@@ -13,6 +13,9 @@ namespace scripta
     [[nodiscard]] std::string render(const json::json &ctx);
 
   private:
+    [[nodiscard]] std::string parse_expression(const json::json &ctx, json::json &vars);
+    [[nodiscard]] std::string parse_for_loop(const json::json &ctx, json::json &vars);
+
     [[nodiscard]] bool match(const symbol &sym);
 
   private:

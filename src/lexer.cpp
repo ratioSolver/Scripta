@@ -41,6 +41,61 @@ namespace scripta
                 else
                     text.push_back(c);
                 break;
+            case 'e':
+                if (current_state == ID)
+                {
+                    text.push_back(c);
+                    if (match(is, 'n'))
+                        text.push_back('n');
+                    if (match(is, 'd'))
+                        text.push_back('d');
+                    if (match(is, 'f'))
+                        text.push_back('f');
+                    if (match(is, 'o'))
+                        text.push_back('o');
+                    if (match(is, 'r'))
+                    {
+                        tokens.push_back(std::make_unique<token>(ENDFOR));
+                        text.clear();
+                    }
+                    else
+                        text.push_back('r');
+                }
+                else
+                    text.push_back(c);
+                break;
+            case 'f':
+                if (current_state == ID)
+                {
+                    text.push_back(c);
+                    if (match(is, 'o'))
+                        text.push_back('o');
+                    if (match(is, 'r'))
+                    {
+                        tokens.push_back(std::make_unique<token>(FOR));
+                        text.clear();
+                    }
+                    else
+                        text.push_back('r');
+                }
+                else
+                    text.push_back(c);
+                break;
+            case 'i':
+                if (current_state == ID)
+                {
+                    text.push_back(c);
+                    if (match(is, 'n'))
+                    {
+                        tokens.push_back(std::make_unique<token>(IN));
+                        text.clear();
+                    }
+                    else
+                        text.push_back('n');
+                }
+                else
+                    text.push_back(c);
+                break;
             case '%':
                 if (match(is, '}')) // Block end
                 {
@@ -55,8 +110,35 @@ namespace scripta
                 else
                     text.push_back(c);
                 break;
-            case ' ':
+            case '.':
+                if (current_state == ID)
+                {
+                    if (!text.empty())
+                    {
+                        tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                        text.clear();
+                    }
+                    tokens.push_back(std::make_unique<token>(DOT));
+                }
+                else
+                    text.push_back(c);
+                break;
+            case ',':
+                if (current_state == ID)
+                {
+                    if (!text.empty())
+                    {
+                        tokens.push_back(std::make_unique<id_token>(std::move(text)));
+                        text.clear();
+                    }
+                    tokens.push_back(std::make_unique<token>(COMMA));
+                }
+                else
+                    text.push_back(c);
+                break;
+            case '\r':
             case '\n':
+            case ' ':
             case '\t':
                 if (current_state == ID)
                 {
@@ -65,16 +147,6 @@ namespace scripta
                         tokens.push_back(std::make_unique<id_token>(std::move(text)));
                         text.clear();
                     }
-                }
-                else
-                    text.push_back(c);
-                break;
-            case '.':
-                if (current_state == ID)
-                {
-                    tokens.push_back(std::make_unique<id_token>(std::move(text)));
-                    text.clear();
-                    tokens.push_back(std::make_unique<token>(DOT));
                 }
                 else
                     text.push_back(c);

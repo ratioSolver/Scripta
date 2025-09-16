@@ -8,10 +8,14 @@ namespace scripta
 {
   enum symbol
   {
-    TEXT, // Plain text
-    ID,   // Identifier
-    DOT,  // .
-    EoF   // End of file
+    TEXT,   // Plain text
+    ID,     // Identifier
+    DOT,    // .
+    FOR,    // for
+    IN,     // in
+    ENDFOR, // endfor
+    COMMA,  // ,
+    EoF     // End of file
   };
 
   class token
